@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use Illuminate\Contracts\Config\Repository;
+use Illuminate\Foundation\Application;
+use Maarheeze\Geocode\Geocode;
+use Maarheeze\Geocode\Laravel\Caching\CachingGeocode;
+use Maarheeze\Geocode\SpatieGeocode;
+use Tests\TestCase;
+use Webmozart\Assert\Assert;
+
+class ServiceBindingTest extends TestCase
+{
+    public function testResolvesCachingGeocodeWhenCacheEnabled(): void
+    {
+        Assert::isInstanceOf($this->app, Application::class);
+
+        $config = $this->app->make(Repository::class);
+        $config->set('geocode.api_key', 'test-key');
+        $config->set('geocode.cache.enabled', true);
+
+        $geocode = $this->app->make(Geocode::class);
+
+        $this->assertInstanceOf(CachingGeocode::class, $geocode);
+    }
+
+    public function testResolvesPlainGeocodeWhenCacheDisabled(): void
+    {
+        Assert::isInstanceOf($this->app, Application::class);
+
+        $config = $this->app->make(Repository::class);
+        $config->set('geocode.api_key', 'test-key');
+        $config->set('geocode.cache.enabled', false);
+
+        $geocode = $this->app->make(Geocode::class);
+
+        $this->assertInstanceOf(SpatieGeocode::class, $geocode);
+    }
+}
