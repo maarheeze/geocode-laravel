@@ -6,14 +6,16 @@ namespace Maarheeze\Geocode\Laravel;
 
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\ServiceProvider;
 use Maarheeze\Geocode\Geocode;
-use Maarheeze\Geocode\GeocodeFactory;
 use Maarheeze\Geocode\Laravel\Caching\CachingGeocode;
 use Webmozart\Assert\Assert;
 
 class LaravelServiceProvider extends ServiceProvider
 {
+    private const string CONFIG_CACHE_ENABLED = 'geocode.cache.enabled';
+
     public function boot(): void
     {
         $config = $this->app->make(Repository::class);
@@ -31,15 +33,18 @@ class LaravelServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__ . '/../config/geocode.php', 'geocode');
 
+        $this->app->singleton(GeocodeManager::class);
+
         $this->app->singleton(Geocode::class, static function (Application $app): Geocode {
-            $config = $app->make(Repository::class);
+            $manager = $app->make(GeocodeManager::class);
 
-            $apiKey = $config->get('geocode.api_key');
-            Assert::string($apiKey);
+            Assert::isInstanceOf($manager, GeocodeManager::class);
 
-            $geocode = GeocodeFactory::create($apiKey);
+            $geocode = $manager->driver();
 
-            if ($config->get('geocode.cache.enabled') === true) {
+            Assert::isInstanceOf($geocode, Geocode::class);
+
+            if (Config::boolean(self::CONFIG_CACHE_ENABLED) === true) {
                 return new CachingGeocode($geocode);
             }
 

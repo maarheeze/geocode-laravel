@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Feature;
+namespace Tests\Feature\Caching;
 
 use Maarheeze\Geocode\Coordinates;
 use Maarheeze\Geocode\Geocode;

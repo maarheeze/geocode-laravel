@@ -2,7 +2,7 @@
 
 **Laravel integration for [maarheeze/geocode](https://github.com/maarheeze/geocode).**
 
-This package wires the tiny, typed [geocode](https://github.com/maarheeze/geocode) library into Laravel: it binds the `Geocode` service in the container from config, ships a facade, and an optional database cache so repeated lookups don't hit the Google Maps API again.
+This package wires the tiny, typed [geocode](https://github.com/maarheeze/geocode) library into Laravel: it binds the `Geocode` service in the container from config, ships a facade, and an optional database cache so repeated lookups don't hit the geocoding provider again.
 
 ## Installation
 
@@ -14,7 +14,18 @@ The package auto-registers via Laravel's package discovery, but make sure you ru
 
 ## Configuration
 
-Set your Google Maps API key:
+Choose which driver resolves addresses. Defaults to `google`:
+
+```dotenv
+GEOCODE_DRIVER=google
+```
+
+Available drivers:
+
+- `google` — uses the Google Maps API and requires an API key (see below).
+- `pdok` — uses the Dutch [PDOK Locatieserver](https://www.pdok.nl/) and needs no API key.
+
+When using the `google` driver, set your Google Maps API key:
 
 ```dotenv
 GEOCODE_GOOGLE_MAPS_API_KEY=your-key
@@ -25,6 +36,14 @@ And you might want to override these default settings:
 ```dotenv
 GEOCODE_CACHE_ENABLED=true
 GEOCODE_CACHE_TABLE=geocode_cache
+```
+
+### Publishing the config
+
+To customize settings beyond the environment variables, publish the config file to `config/geocode.php`:
+
+```bash
+php artisan vendor:publish --tag=geocode-config
 ```
 
 ## Usage

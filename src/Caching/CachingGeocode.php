@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Maarheeze\Geocode\Laravel\Caching;
 
 use Maarheeze\Geocode\Coordinates;
-use Maarheeze\Geocode\Exceptions\GeocodingFailed;
 use Maarheeze\Geocode\Geocode;
+use Maarheeze\Geocode\GeocodingFailed;
 use Maarheeze\Geocode\Laravel\Model\GeocodeCacheEntry;
 
 use function mb_strtolower;

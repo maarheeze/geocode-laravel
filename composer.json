@@ -32,7 +32,7 @@
         "illuminate/contracts": "^13.0",
         "illuminate/database": "^13.0",
         "illuminate/support": "^13.0",
-        "maarheeze/geocode": "^1.0",
+        "maarheeze/geocode": "^2.0",
         "webmozart/assert": "^2.0"
     },
     "require-dev": {
